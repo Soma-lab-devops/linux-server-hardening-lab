@@ -1,114 +1,136 @@
 # UFW Firewall Configuration
 
-## Overview
+## Introduction
 
-This document describes the firewall configuration implemented on the Ubuntu Server virtual machine.
+In this part of my project, I worked with UFW on Ubuntu Server.
 
-UFW (Uncomplicated Firewall) was used to control inbound network access and restrict SSH connections to the administration workstation.
+I wanted to learn how to control network access to my server and allow SSH connections only from my Ubuntu Desktop machine.
 
-## 1. Firewall Status Inspection
+UFW is a simple firewall tool in Ubuntu that helps control incoming and outgoing network connections.
 
-The initial firewall status was inspected using:
+## 1. Checking the Firewall
 
+First, I checked the firewall status:
+
+```bash
 sudo ufw status verbose
+```
 
+At the beginning, the firewall was inactive.
 
-The firewall was initially inactive.
+I also checked the existing rules with:
 
-Existing firewall rules were inspected using:
-
+```bash
 sudo ufw status numbered
+```
 
+This command shows the firewall rules with numbers, so it is easier to find and remove a rule later.
 
-## 2. Allowing SSH Before Enabling UFW
+## 2. Allowing SSH
 
-Before enabling the firewall, an SSH access rule was added to avoid losing remote administrative access.
+Before turning on the firewall, I added a rule for SSH.
 
-Command used:
-
+```bash
 sudo ufw allow OpenSSH
+```
 
+I did this because I connect to Ubuntu Server using SSH, and I did not want to lose my connection after enabling the firewall.
 
-The added rule was verified using:
+I checked the added rule:
 
+```bash
 sudo ufw show added
+```
 
+Then I enabled UFW:
 
-UFW was then enabled:
-
+```bash
 sudo ufw enable
+```
 
+After that, I checked its status again:
 
-The firewall status was checked again:
-
+```bash
 sudo ufw status verbose
+```
 
+## 3. Allowing SSH Only From My Desktop
 
-## 3. Restricting SSH Access
+At first, the SSH rule allowed connections from any IP address.
 
-Initially, SSH access was allowed from any IPv4 address and through the corresponding IPv6 rule.
+I wanted to make this more restricted, so I added a new rule to allow SSH only from my Ubuntu Desktop IP address.
 
-To apply the principle of least privilege, a specific rule was added for the administration workstation.
-
-Command used:
-
+```bash
 sudo ufw allow from ADMIN_WORKSTATION_IP to any port 22 proto tcp
+```
 
+`ADMIN_WORKSTATION_IP` is a placeholder for the private IP address of my Ubuntu Desktop machine.
 
-The placeholder `ADMIN_WORKSTATION_IP` represents the reserved private IPv4 address of the Ubuntu Desktop machine.
+I used this rule because I only wanted my own administration machine to connect to the server through SSH.
 
-After verifying the specific rule, unrestricted SSH access rules for IPv4 and IPv6 were removed.
+After adding the new rule, I removed the old rules that allowed SSH connections from everywhere.
 
-The final intended rule was:
+## 4. Checking the Final Rules
+
+I used this command to check the firewall rules again:
+
+```bash
+sudo ufw status numbered
+```
+
+The final rule should look similar to this:
+
+```text
 22/tcp ALLOW IN ADMIN_WORKSTATION_IP
+```
 
+This means that SSH connections are allowed only from the IP address I specified.
 
-This restricts inbound SSH access to the administration workstation's reserved IPv4 address.
+I also removed the unrestricted SSH rules for IPv4 and IPv6.
 
-## 4. Firewall Rule Verification
+## 5. Testing the SSH Connection
 
-Firewall rules were inspected using:
+After changing the firewall rules, I tested the SSH connection again from Ubuntu Desktop.
 
-sudo ufw status numbered
-
-
-The final configuration was verified to contain the specific SSH access rule without unrestricted SSH access rules.
-
-## 5. Connectivity Testing
-
-After applying the firewall restrictions, SSH connectivity was tested again from the Ubuntu Desktop machine.
-
-Example:
-
+```bash
 ssh -i ~/.ssh/devops_lab_ed25519 USERNAME@SERVER_IP
+```
 
+The connection worked, so I could still manage the server after restricting SSH access.
 
-Successful remote access confirmed that the administration workstation could still connect to the server.
+This test was important because I wanted to make sure that my firewall settings were not blocking my own connection.
 
-## 6. Security Considerations
+## 6. Commands I Learned
 
-- SSH access should be restricted to trusted administration systems.
-- Firewall rules should follow the principle of least privilege.
-- SSH access should be allowed before enabling UFW on a remotely managed server.
-- Existing administrative sessions and console access should be kept available during firewall changes.
-- Network addressing should remain consistent when firewall rules depend on a specific IP address.
-- Firewall rules should be reviewed periodically to remove unnecessary access.
+These are some commands I used while working with UFW:
 
-## 7. Troubleshooting Commands
+| Command | What it does |
+|---|---|
+| `sudo ufw status` | Shows if the firewall is active. |
+| `sudo ufw status verbose` | Shows more information about UFW. |
+| `sudo ufw status numbered` | Shows firewall rules with numbers. |
+| `sudo ufw show added` | Shows the rules that were added. |
+| `sudo ufw enable` | Turns on the firewall. |
+| `sudo systemctl status ufw` | Checks the UFW service status. |
+| `sudo ss -tulpn` | Shows listening network ports. |
 
-The following commands are useful for inspecting and troubleshooting UFW:
+## 7. Things I Learned
 
-sudo ufw status verbose
-sudo ufw status numbered
-sudo ufw show added
-sudo systemctl status ufw
-sudo ss -tulpn
+During this part, I learned:
 
+- What a firewall does.
+- How to check the status of UFW.
+- How to allow SSH connections.
+- How to restrict access to a specific IP address.
+- How to check and remove firewall rules.
+- Why it is important to allow SSH before enabling UFW on a remote server.
+
+I also learned that if the IP address of my Desktop machine changes, I may need to update the firewall rule.
 
 ## Summary
 
-UFW was enabled on Ubuntu Server and SSH access was restricted to the administration workstation's reserved IPv4 address.
+In this part of my project, I enabled UFW on Ubuntu Server and restricted SSH access to my Ubuntu Desktop machine.
 
-Remote connectivity was successfully tested after applying the firewall restrictions.
+I tested the SSH connection after changing the rules to make sure everything was still working.
 
-This configuration demonstrates basic Linux firewall administration, network access control, and the principle of least privilege.
+This was my first practical experience with setting up a firewall and controlling access to a Linux server.
