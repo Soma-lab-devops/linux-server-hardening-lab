@@ -1,110 +1,158 @@
 # Network Architecture
 
-## Overview
+## Introduction
 
-This document describes the network architecture of the Linux Server Hardening Lab.
+In this part of my project, I created two Ubuntu virtual machines using VirtualBox.
 
-The lab consists of two Ubuntu virtual machines running on Oracle VirtualBox.
+I wanted to connect these two machines and use one of them to manage the other one.
 
-- **Ubuntu Desktop:** Administration workstation (SSH Client).
-- **Ubuntu Server:** Managed Linux server (SSH Server).
+I used Ubuntu Desktop to connect to Ubuntu Server through SSH.
 
-Both virtual machines use Bridged Adapter networking.
+## My Lab Setup
 
-## Network Topology
+I have two virtual machines:
 
-                 Local Network
-                       |
-                  Home Router
-                 (DHCP Server)
-                       |
-              Bridged Networking
-                       |
-            +----------+----------+
-            |                     |
-            v                     v
-      Ubuntu Desktop        Ubuntu Server
-      Administration        Managed Host
-      Workstation
-            |                     |
-            +------ SSH ----------+
-                  TCP Port 22
+- **Ubuntu Desktop:** I use this machine to manage the server and run commands.
+- **Ubuntu Server:** This is the machine that I connect to and manage.
 
+Both machines use Bridged Adapter in VirtualBox.
 
-## Machine Roles
+## Network Diagram
+
+```text
+              Local Network
+                    |
+                Home Router
+                    |
+              DHCP / Network
+                    |
+             Bridged Adapter
+                    |
+          -----------------------
+          |                     |
+          v                     v
+    Ubuntu Desktop        Ubuntu Server
+    My Computer           Remote Server
+          |                     |
+          +------ SSH ----------+
+                Port 22
+```
+
+I used this setup so both virtual machines could connect to the same local network.
+
+I did not include the real private IP addresses or MAC addresses in this repository.
+
+## What Each Machine Does
 
 ### Ubuntu Desktop
 
-The administration machine is used to:
+This is my main machine for managing the server.
 
-- Connect to the server remotely.
-- Manage SSH keys.
-- Execute Linux networking commands.
-- Perform server administration tasks.
-- Act as the Ansible control node in future stages.
+I use it to:
+
+- Connect to Ubuntu Server using SSH.
+- Create and manage SSH keys.
+- Run Linux commands.
+- Check network information.
+- Manage the server remotely.
+
+I also plan to use this machine for Ansible in the next parts of my learning.
 
 ### Ubuntu Server
 
-The managed server is used to:
+This is the machine I want to manage.
 
-- Run the SSH service.
-- Accept public-key-based authentication.
-- Enforce SSH security configurations.
-- Apply UFW firewall rules.
-- Host application services in future stages.
+I used it to:
 
-## Network Configuration
+- Install and run the SSH service.
+- Allow SSH key login.
+- Change some SSH security settings.
+- Configure the UFW firewall.
+- Test remote connections from Ubuntu Desktop.
 
-- Virtualization platform: Oracle VirtualBox
-- Network mode: Bridged Adapter
-- Network address assignment: DHCP
-- IP management: DHCP Reservation on the router
-- Actual private IP and MAC addresses are intentionally excluded from this public documentation.
+I will use this server for more experiments in the future.
 
-## Remote Administration
+## Network Settings
 
-Remote administration is performed over SSH using TCP port 22.
+Here are the network settings I used:
 
-The lab uses Ed25519 public-key authentication.
+| Setting | Value |
+|---|---|
+| Virtualization Software | Oracle VirtualBox |
+| Network Mode | Bridged Adapter |
+| IP Address | DHCP |
+| IP Reservation | DHCP Reservation on the router |
+| Connection | Local Network |
 
-The server SSH configuration includes:
+I used DHCP reservations on my router so the virtual machines could keep the same private IP addresses.
 
-- Password authentication disabled.
-- Public-key authentication enabled.
-- Direct root login disabled.
-- Maximum authentication attempts limited to three.
+The real IP addresses and MAC addresses are not included here for privacy reasons.
 
-## Firewall Access Control
+## SSH Connection
 
-UFW is configured on Ubuntu Server.
+I used SSH to connect from Ubuntu Desktop to Ubuntu Server.
 
-Inbound SSH traffic is restricted to the administration workstation's reserved IPv4 address.
+SSH uses TCP port 22 by default.
 
-Unrestricted SSH access rules for IPv4 and IPv6 have been removed.
+I also created an Ed25519 key pair and used the public key for login instead of a normal password.
 
-## Network Verification
+Some SSH settings I changed:
 
-The following commands were used during setup:
+- Disabled password login.
+- Enabled public key login.
+- Disabled direct root login.
+- Set the maximum authentication attempts to 3.
 
+## Firewall Settings
+
+I enabled UFW on Ubuntu Server.
+
+I allowed SSH connections only from the IP address of my Ubuntu Desktop.
+
+I also removed the rules that allowed SSH connections from all IPv4 and IPv6 addresses.
+
+After changing the firewall settings, I tested the SSH connection again.
+
+## Network Commands I Practiced
+
+I used these commands to learn more about the network:
+
+### 1. Check IP addresses
+
+```bash
 ip -br addr
+```
+
+I used this command to see the network interfaces and their IP addresses.
+
+### 2. Check the routing table
+
+```bash
 ip route
-ping -c 4 <SERVER_PRIVATE_IP>
+```
+
+This command shows how the system sends network traffic and which gateway it uses.
+
+### 3. Test the connection
+
+```bash
+ping -c 4 SERVER_PRIVATE_IP
+```
+
+I used ping to check if the server responds to network requests. I replaced `SERVER_PRIVATE_IP` with the actual server IP.
+
+### 4. Check listening ports
+
+```bash
 ss -tulpn
+```
 
+This command shows the ports and services that are listening on the system.
 
-SSH connectivity was tested from Ubuntu Desktop after applying the security and firewall configurations.
+## What I Learned
 
-## Security Considerations
+During this part, I learned:
 
-- The private SSH key remains on the administration machine.
-- No private keys or passwords are stored in this repository.
-- Network access is restricted using UFW.
-- Private network details are omitted from public documentation.
-
-## Future Improvements
-
-- Ansible-based server provisioning.
-- Docker and Docker Compose deployment.
-- Nginx reverse proxy.
-- Bash health-check automation.
-- Monitoring and logging.
+- How Bridged Adapter works in VirtualBox.
+- How two virtual machines can connect to the same network.
+- How DHCP gives IP
