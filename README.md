@@ -1,60 +1,72 @@
 # Linux Server Hardening Lab
 
-A hands-on DevOps and Linux security project focused on deploying and securing an Ubuntu Server virtual machine using SSH, Linux networking tools, and UFW firewall.
+This is one of my first practical projects while learning Linux and DevOps.
 
+In this project, I created two Ubuntu virtual machines and started learning how to set up a server, connect to it with SSH and make it more secure.
+
+I also practiced some basic Linux networking commands and firewall settings.
 
 ## Project Overview
 
-The goal of this project is to build a Linux server environment and apply essential server administration and security practices.
+I used two virtual machines for this lab:
 
-An Ubuntu Desktop virtual machine is used as the administration machine, while Ubuntu Server acts as the managed host.
+- Ubuntu Desktop: I use this machine to connect to the server and manage it.
+- Ubuntu Server: This is the machine that I want to manage.
+
+Both machines run in VirtualBox. I used Bridged Adapter for networking.
 
 ## Lab Architecture
 
+```text
 Ubuntu Desktop
-       |
-       | SSH over TCP/22
-       |
-       v
+      |
+      | SSH Connection (Port 22)
+      |
+      v
 Ubuntu Server
+```
 
-Both virtual machines run on VirtualBox using Bridged Adapter networking.
+I removed the actual private IP addresses and MAC addresses from this documentation for privacy reasons.
 
-Actual private IP addresses and MAC addresses are intentionally omitted from this documentation.
-
-## Technologies & Tools
+## Tools I Used
 
 - Ubuntu Linux
 - VirtualBox
-- OpenSSH
-- SSH Key Authentication (Ed25519)
+- SSH / OpenSSH
 - UFW Firewall
-- Linux Networking (`ip`, `ss`)
-- systemd / systemctl
+- Ed25519 SSH Keys
+- Basic Linux commands (`ip`, `ss`)
+- systemctl
 - Bash
 
-## Implemented Tasks
+## What I Did
 
-### 1. Linux Server Setup
+### 1. Setting Up the Virtual Machines
 
-- Created Ubuntu Desktop and Ubuntu Server virtual machines.
-- Configured Bridged Adapter networking.
-- Inspected network interfaces, IP addresses, and routing tables.
-- Configured DHCP reservations for consistent private IP addresses.
+- Created an Ubuntu Desktop VM.
+- Created an Ubuntu Server VM.
+- Connected both machines using Bridged Adapter.
+- Checked IP addresses and network interfaces.
+- Checked the routing table and default gateway.
+- Set DHCP reservations on my router to keep the VM IP addresses the same.
 
-### 2. SSH Configuration
+### 2. Connecting to the Server with SSH
 
-- Installed and enabled the SSH service.
-- Configured remote administration from Ubuntu Desktop to Ubuntu Server.
-- Generated an Ed25519 SSH key pair.
-- Configured public-key authentication.
-- Verified remote access using SSH keys.
+First, I installed and started the SSH service on Ubuntu Server.
 
-### 3. SSH Hardening
+Then I connected to the server from Ubuntu Desktop.
 
-Applied the following SSH security settings:
+I also created an Ed25519 SSH key pair and added the public key to the server.
 
-| Configuration | Value |
+After that, I tested the connection and could log in without using the account password.
+
+### 3. Making SSH More Secure
+
+I changed some SSH settings to make remote access more secure.
+
+Here are the settings I used:
+
+| Setting | Value |
 |---|---|
 | PasswordAuthentication | no |
 | PubkeyAuthentication | yes |
@@ -62,68 +74,92 @@ Applied the following SSH security settings:
 | KbdInteractiveAuthentication | no |
 | MaxAuthTries | 3 |
 
-Created a dedicated SSH configuration file:
+I created a separate configuration file here:
 
 `/etc/ssh/sshd_config.d/00-devops-lab-security.conf`
 
-Validated the configuration using `sshd -t` and inspected effective settings using `sshd -T`.
+I checked the configuration with these commands:
 
-### 4. UFW Firewall Configuration
+```bash
+sudo sshd -t
+sudo sshd -T
+```
 
-- Enabled UFW.
-- Restricted SSH access to the administration machine's reserved IPv4 address.
-- Removed unrestricted SSH access rules for IPv4 and IPv6.
-- Verified that SSH connectivity remained functional after firewall changes.
+I also tested SSH login again after making the changes.
 
-### 5. Network Inspection
+### 4. Setting Up UFW Firewall
 
-Used Linux networking tools to inspect:
+I enabled UFW on Ubuntu Server.
 
-- Network interfaces and IP addresses.
-- Routing tables and default gateways.
-- Listening TCP and UDP sockets.
-- Services listening on network ports.
+Then I allowed SSH only from my Ubuntu Desktop IP address.
 
-Commands used include:
+I removed the SSH rules that allowed connections from all IP addresses.
 
-`ip -br addr`
+After changing the firewall rules, I tested SSH again to make sure I could still connect to the server.
 
-`ip route`
+### 5. Checking the Network
 
-`ss -tulpn`
+I practiced using some Linux commands to check the network and see what is happening on the server.
 
-## Security Practices
+Some commands I used:
 
-- Used SSH key-based authentication instead of password-based SSH login.
-- Disabled direct root login over SSH.
-- Restricted inbound SSH access through UFW.
-- Kept the private SSH key on the administration machine.
-- Validated SSH configuration before applying changes.
+```bash
+ip -br addr
+```
 
-## Verification
+Shows network interfaces and IP addresses.
 
-The following checks were performed:
+```bash
+ip route
+```
 
-- Verified SSH service status.
-- Tested SSH key-based authentication.
-- Verified that password-based SSH authentication was rejected.
-- Validated SSH configuration syntax and effective settings.
-- Tested remote SSH connectivity after enabling UFW.
-- Verified network connectivity after virtual machine restarts.
+Shows the routing table.
 
-## Planned Improvements
+```bash
+ss -tulpn
+```
 
-The following components will be added in future stages:
+Shows listening network ports and services.
 
-- Docker and Docker Compose deployment.
-- Nginx reverse proxy configuration.
-- Bash health-check automation.
-- Ansible-based server provisioning and configuration.
-- Monitoring, logging, and troubleshooting.
-- Additional Linux security hardening.
+I also used these commands to understand which services were running and which ports they were using.
 
-## Learning Outcomes
+## Some Security Things I Learned
 
-This project provides hands-on experience with Linux server administration, SSH security, firewall configuration, networking, and infrastructure management.
+During this project, I learned why it is better to:
 
-More components will be added as the project evolves.
+- Use SSH keys instead of password login.
+- Disable direct root login through SSH.
+- Allow SSH only from trusted IP addresses.
+- Keep the private SSH key on my own computer.
+- Check SSH configuration before restarting or reloading the service.
+
+## Tests I Performed
+
+I tested the following things:
+
+- Checked if the SSH service was running.
+- Tested SSH login with my private key.
+- Checked that password login was disabled.
+- Checked the SSH configuration for errors.
+- Tested the connection after enabling UFW.
+- Checked network connectivity after restarting the virtual machines.
+
+## What I Want to Learn Next
+
+This project is still in progress. I want to add more things to it step by step.
+
+My next plans are:
+
+- Install Docker and learn how to run containers.
+- Work with Docker Compose.
+- Learn how to set up Nginx as a reverse proxy.
+- Write a simple Bash script to check server health.
+- Learn Ansible for server setup and automation.
+- Set up monitoring with Prometheus and Grafana.
+- Practice troubleshooting and fixing common server problems.
+
+## What I Learned So Far
+
+This project helped me get more familiar with Linux, SSH, users, firewall settings and basic networking.
+
+I still have a lot to learn, but I want to keep improving this lab and add more things as I learn them.
